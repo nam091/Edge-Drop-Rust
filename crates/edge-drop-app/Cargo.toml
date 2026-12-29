@@ -1,0 +1,23 @@
+[package]
+name = "edge-drop-app"
+description = "Edge-Drop — a clipboard shelf that lives on the edge of your screen."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "edge-drop"
+path = "src/main.rs"
+
+[dependencies]
+edge-drop-core = { path = "../edge-drop-core" }
+edge-drop-platform = { path = "../edge-drop-platform" }
+eframe = { version = "0.38", default-features = false, features = ["glow", "default_fonts", "accesskit", "x11", "wayland"] }
+egui = "0.38"
+serde = { workspace = true }
+serde_json = { workspace = true }
+image = { workspace = true }
+regex = { workspace = true }

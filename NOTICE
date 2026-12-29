@@ -1,0 +1,15 @@
+Edge-Drop (Rust rewrite)
+Copyright 2026 Nam
+
+This product includes third-party assets:
+
+- Emoji artwork: Twemoji (https://github.com/twitter/twemoji), licensed under
+  CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Copyright Twitter/X
+  and contributors. The 64px PNG images are bundled unmodified.
+- UI font: Plus Jakarta Sans, licensed under the SIL Open Font License 1.1.
+- Monospace font: JetBrains Mono, licensed under the SIL Open Font License 1.1.
+- UI translations: derived from the Edge-Drop translation set and distributed
+  under the Apache License 2.0 with this project.
+
+The application icon and tray icons are original artwork distributed under the
+Apache License 2.0.

@@ -49,6 +49,14 @@ cargo build --release -p edge-drop-app --target x86_64-pc-windows-gnu
 # -> target/x86_64-pc-windows-gnu/release/edge-drop.exe
 ```
 
+> **Rust 1.101.0 GNU linker regression:** binaries linked with the default GNU
+> linker crash with `0xC0000005` before `main()` on Windows when ASLR is active
+> ([rust-lang/rust#168322](https://github.com/rust-lang/rust/issues/168322)).
+> Use Rust 1.100.0 for GNU cross-builds, or pass
+> `RUSTFLAGS="-C link-arg=-Wl,--disable-dynamicbase"`, or build with the MSVC
+> toolchain (recommended; the repository's `.cargo/config.toml` links the CRT
+> statically so the MSVC executable has no extra runtime DLL dependencies).
+
 The executable is self-contained: fonts, emoji, icons and all translations are embedded.
 
 ## Troubleshooting

@@ -60,3 +60,14 @@
 **Choice:** Windows stores its data in `%APPDATA%\Edge-Drop-Rust`, not `%APPDATA%\Edge-Drop`.
 
 **Why:** the original Electron app used `%APPDATA%\edge-drop`, which is the same folder on case-insensitive Windows. Sharing it meant the Rust app could inherit the old app's `tutorialCompleted: true` (so a double-click launched straight into a hidden tray shelf), read or overwrite its DPAPI-encrypted `items.json` with an incompatible schema, and rewrite its `settings.json`. A distinct folder keeps both installations intact. Launching the executable by hand now opens the shelf immediately; only the `--autostart` registry launch starts hidden.
+
+## Windows toolchain notes
+
+- **MSVC builds link the CRT statically** (`.cargo/config.toml` sets
+  `-C target-feature=+crt-static`), so `edge-drop.exe` does not require
+  `VCRUNTIME140.dll` to be installed.
+- **Rust 1.101.0 has a `windows-gnu` linker regression** where HIGHLOW
+  relocations corrupt a TLS access instruction under ASLR and the executable
+  crashes with `0xC0000005` before `main()` ([rust-lang/rust#168322](https://github.com/rust-lang/rust/issues/168322)).
+  GNU cross-builds should use Rust 1.100.0 or disable dynamic base for the
+  linker; MSVC builds are unaffected.

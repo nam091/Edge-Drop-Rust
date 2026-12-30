@@ -48,3 +48,15 @@
 - **Internal drag-to-merge** is not implemented as a pointer gesture; merging is available through the store API but not exposed as a drag gesture in the UI.
 - **Windows-only services** (tray, global hotkey, auto-paste, DPAPI) are implemented against Win32 and compile for the Windows target; they are not exercised by the Linux fallback tests.
 - **No installer**: distribution is a single portable executable (plus the GitHub Actions build artifact). MSIX/NSIS packaging from the original project is intentionally out of scope.
+
+## Windows renderer fallback and startup diagnostics
+
+**Choice:** the Windows build keeps `glow` (OpenGL) as the primary renderer for per-pixel transparency, and also compiles the `wgpu` renderer. If `eframe::run_native` fails (no OpenGL ICD in a VM, Remote Desktop, or ARM emulation), the app relaunches itself with `EDGE_DROP_RENDERER=wgpu` (Direct3D 12 with the WARP software adapter), then with `EDGE_DROP_OPAQUE=1` if transparency fails. If every attempt fails it shows a native Win32 message box and appends the error to `%APPDATA%\Edge-Drop-Rust\edge-drop.log`, because a `windows_subsystem = "windows"` binary has no console.
+
+**Why:** a GUI-subsystem eframe app that cannot create its GL context otherwise exits silently with no window and no error. Launching by double-click now opens the shelf immediately; only the `--autostart` registry launch starts hidden in the tray.
+
+## Separate data directory from the original Electron app
+
+**Choice:** Windows stores its data in `%APPDATA%\Edge-Drop-Rust`, not `%APPDATA%\Edge-Drop`.
+
+**Why:** the original Electron app used `%APPDATA%\edge-drop`, which is the same folder on case-insensitive Windows. Sharing it meant the Rust app could inherit the old app's `tutorialCompleted: true` (so a double-click launched straight into a hidden tray shelf), read or overwrite its DPAPI-encrypted `items.json` with an incompatible schema, and rewrite its `settings.json`. A distinct folder keeps both installations intact. Launching the executable by hand now opens the shelf immediately; only the `--autostart` registry launch starts hidden.

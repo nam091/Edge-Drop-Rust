@@ -72,7 +72,7 @@ Geometry is computed in logical pixels (physical work area divided by the displa
 
 ## Storage format
 
-`%APPDATA%\Edge-Drop`:
+`%APPDATA%\Edge-Drop-Rust`:
 
 - `items.json` — `{ v, encrypted, payload }`; with DPAPI available, `payload` is base64 ciphertext of the item list. Older plain arrays are migrated on load.
 - `images/<imageId>.<ext>` — captured images.

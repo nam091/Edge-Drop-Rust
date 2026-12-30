@@ -259,7 +259,7 @@ pub fn dib_to_rgba(bytes: &[u8]) -> Option<(u32, u32, Vec<u8>)> {
         };
         offset += entries as usize * 4;
     }
-    let stride = (((w * bit_count + 31) / 32) * 4) as usize;
+    let stride = ((w * bit_count).div_ceil(32) * 4) as usize;
     let total = offset.checked_add(stride.checked_mul(h as usize)?)?;
     if bytes.len() < total {
         return None;

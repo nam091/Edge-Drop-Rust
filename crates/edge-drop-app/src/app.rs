@@ -67,8 +67,13 @@ pub struct StartOptions {
     pub preview: bool,
     pub settings: bool,
     pub emoji: bool,
+    pub autostart: bool,
     pub screenshot: Option<PathBuf>,
 }
+
+/// Set once the first frame has painted, so startup panics show a dialog while
+/// later panics only go to the log.
+pub static WINDOW_READY: AtomicBool = AtomicBool::new(false);
 
 pub struct App {
     pub platform: Platform,
@@ -303,7 +308,14 @@ impl App {
         if opts.demo {
             app.seed_demo();
         }
-        if opts.open || opts.preview || opts.settings || opts.emoji || opts.screenshot.is_some() {
+        let manual_launch = !opts.autostart;
+        if opts.open
+            || opts.preview
+            || opts.settings
+            || opts.emoji
+            || opts.screenshot.is_some()
+            || manual_launch
+        {
             app.hover.force_open();
             app.open = true;
             app.hold_open = true;

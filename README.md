@@ -51,6 +51,12 @@ cargo build --release -p edge-drop-app --target x86_64-pc-windows-gnu
 
 The executable is self-contained: fonts, emoji, icons and all translations are embedded.
 
+## Troubleshooting
+
+- **Nothing appears after launch:** Edge-Drop falls back from OpenGL (`glow`) to Direct3D (`wgpu`, including software WARP) automatically. If both fail, a message box explains the error and details are written to `%APPDATA%\Edge-Drop-Rust\edge-drop.log`. You can force a renderer with `EDGE_DROP_RENDERER=wgpu` or an opaque window with `EDGE_DROP_OPAQUE=1`.
+- **Started at login:** the registry entry passes `--autostart`, so the shelf starts silently in the tray; double-clicking the executable opens the shelf.
+- **Windows SmartScreen:** the executable is unsigned, so choose *More info → Run anyway* if Windows shows a warning.
+
 ## Usage
 
 | Action | How |
@@ -67,7 +73,7 @@ The executable is self-contained: fonts, emoji, icons and all translations are e
 | Settings | Gear icon in the header |
 | Clear history | Trash button in the footer (last hour / 6 hours / 24 hours / all) |
 
-Data lives in `%APPDATA%\Edge-Drop` (`items.json`, `images/`, `payloads/`, `settings.json`). Large text payloads are kept in separate files and images are stored as PNGs.
+Data lives in `%APPDATA%\Edge-Drop-Rust` (`items.json`, `images/`, `payloads/`, `settings.json`). The folder is deliberately separate from the old Electron app's `%APPDATA%\edge-drop` so the two installations never overwrite each other's history or settings. Large text payloads are kept in separate files and images are stored as PNGs.
 
 ## Workspace
 

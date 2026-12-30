@@ -12,6 +12,9 @@ repository.workspace = true
 name = "edge-drop"
 path = "src/main.rs"
 
+[target.'cfg(windows)'.dependencies]
+eframe = { version = "0.38", default-features = false, features = ["glow", "wgpu", "default_fonts", "accesskit"] }
+
 [dependencies]
 edge-drop-core = { path = "../edge-drop-core" }
 edge-drop-platform = { path = "../edge-drop-platform" }

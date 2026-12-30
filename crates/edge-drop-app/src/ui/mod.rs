@@ -1285,6 +1285,7 @@ impl eframe::App for App {
         let dt = ((now - self.anim_last).clamp(0, 100)) as f32 / 1000.0;
         self.anim_last = now;
         self.frames += 1;
+        crate::app::WINDOW_READY.store(true, Ordering::SeqCst);
         self.theme = Theme::new(self.settings.font_size_scale);
 
         self.handle_platform_events(ctx);

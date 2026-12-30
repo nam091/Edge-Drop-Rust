@@ -168,3 +168,61 @@ pub trait PlatformApi: Sized {
 pub fn create() -> Platform {
     Platform::new()
 }
+
+/// Append a diagnostic line to the app log (`%APPDATA%\Edge-Drop-Rust\edge-drop.log`
+/// on Windows, stderr elsewhere). Used for startup failures that would otherwise
+/// be invisible in a GUI-subsystem build.
+pub fn log_line(message: &str) {
+    let line = format!("[{}] {message}\n", edge_drop_core::ids::now_ms());
+    #[cfg(windows)]
+    {
+        let dir = std::env::var_os("EDGE_DROP_DATA_DIR")
+            .map(std::path::PathBuf::from)
+            .or_else(|| {
+                std::env::var_os("APPDATA")
+                    .map(|d| std::path::PathBuf::from(d).join("Edge-Drop-Rust"))
+            });
+        if let Some(dir) = dir {
+            let _ = std::fs::create_dir_all(&dir);
+            if let Ok(mut file) = std::fs::OpenOptions::new()
+                .create(true)
+                .append(true)
+                .open(dir.join("edge-drop.log"))
+            {
+                use std::io::Write;
+                let _ = file.write_all(line.as_bytes());
+            }
+        }
+    }
+    #[cfg(not(windows))]
+    {
+        eprint!("{line}");
+    }
+}
+
+/// Report a fatal startup error to the user. On Windows this writes the log
+/// and shows a native message box (GUI-subsystem builds have no console).
+pub fn report_error(title: &str, message: &str) {
+    log_line(&format!("{title}: {message}"));
+    #[cfg(windows)]
+    {
+        use windows::core::PCWSTR;
+        use windows::Win32::UI::WindowsAndMessaging::{
+            MessageBoxW, MB_ICONERROR, MB_OK, MB_SETFOREGROUND,
+        };
+        let text: Vec<u16> = message.encode_utf16().chain(std::iter::once(0)).collect();
+        let caption: Vec<u16> = title.encode_utf16().chain(std::iter::once(0)).collect();
+        unsafe {
+            let _ = MessageBoxW(
+                None,
+                PCWSTR(text.as_ptr()),
+                PCWSTR(caption.as_ptr()),
+                MB_OK | MB_ICONERROR | MB_SETFOREGROUND,
+            );
+        }
+    }
+    #[cfg(not(windows))]
+    {
+        eprintln!("{title}: {message}");
+    }
+}

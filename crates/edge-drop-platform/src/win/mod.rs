@@ -86,7 +86,7 @@ impl Platform {
         let mutex_name = wide(INSTANCE_MUTEX_NAME);
         let mut is_first_instance = true;
         let instance_mutex = unsafe {
-            let _ = windows::Win32::Foundation::SetLastError(WIN32_ERROR(0));
+            windows::Win32::Foundation::SetLastError(WIN32_ERROR(0));
             match CreateMutexW(None, false, PCWSTR(mutex_name.as_ptr())) {
                 Ok(handle) => {
                     if GetLastError() == ERROR_ALREADY_EXISTS {
@@ -317,8 +317,10 @@ impl PlatformApi for Platform {
                 return false;
             }
             let monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
-            let mut info = MONITORINFO::default();
-            info.cbSize = std::mem::size_of::<MONITORINFO>() as u32;
+            let mut info = MONITORINFO {
+                cbSize: std::mem::size_of::<MONITORINFO>() as u32,
+                ..Default::default()
+            };
             if !GetMonitorInfoW(monitor, &mut info).as_bool() {
                 return false;
             }
@@ -466,11 +468,7 @@ impl PlatformApi for Platform {
         if clean.is_empty() {
             return false;
         }
-        let arg = if std::path::Path::new(clean).is_dir() {
-            format!("/select,\"{clean}\"")
-        } else {
-            format!("/select,\"{clean}\"")
-        };
+        let arg = format!("/select,\"{clean}\"");
         Command::new("explorer")
             .raw_arg(arg)
             .creation_flags(CREATE_NO_WINDOW)
@@ -508,7 +506,7 @@ impl PlatformApi for Platform {
         std::env::var_os("APPDATA")
             .map(PathBuf::from)
             .unwrap_or_else(|| PathBuf::from("."))
-            .join("Edge-Drop")
+            .join("Edge-Drop-Rust")
     }
 
     fn store_crypto(&self) -> Option<Box<dyn StoreCrypto + Send + Sync>> {
